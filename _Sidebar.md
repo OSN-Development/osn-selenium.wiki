@@ -22,5 +22,8 @@
 * [[DevTools]]
 * [[Anti-Fingerprinting]]
 
+### Experimental
+* [[BiDi Mapping]]
+
 ---
 **[Back to Repository](https://github.com/oddshellnick/osn-selenium)**

@@ -5,15 +5,18 @@ This page outlines the current development focus and the long-term vision for **
 ---
 
 ## 1. True Asynchronicity (Experimental Architecture)
-**Status: In Development (PoC Successful)**
+**Status: Beta Release (v1.2.0-beta.0)**
 
-The current `trio_threads` implementation is a robust solution for concurrency, but the ultimate goal is to eliminate the thread-pool overhead entirely. 
+TWe have successfully introduced the [[BiDi Mapping]] architecture (`trio_bidi`). This architecture eliminates the thread-pool overhead by using a direct WebSocket connection.
 
-### The New Architecture:
-We are developing a custom asynchronous connection pool based on **Trio** that completely replaces Selenium's standard `RemoteConnection`. 
-*   **W3C to BiDi Translation**: When Selenium sends a W3C-standard request, our custom `RemoteConnection` intercepts it and translates the command into a **WebDriver BiDi** protocol message.
-*   **Direct Socket Communication**: These commands are sent directly to the browser's BiDi WebSocket.
-*   **Bidirectional Flow**: The response is translated back from BiDi to W3C and returned to the driver wrapper.
+### Current Capabilities:
+*   **Direct Communication**: Standard Selenium commands are translated to BiDi and executed over WebSockets.
+*   **Connection Pool**: A robust `BiDiConnectionPool` manages task routing and responses.
+*   **Context Management**: Native use_context allows controlling multiple tabs simultaneously in one task loop.
+
+### Next Steps:
+*   **Full Coverage**: Expanding mapping to cover 100% of W3C specs (currently experimental).
+*   **Input Domain**: Fully integrating BiDi Input domain for native mouse/keyboard events (currently using JS hooks for some interactions).
 
 ### Why this matters:
 This architecture allows for **true parallel execution** within a single browser instance. You will be able to trigger multiple actions (e.g., searching for elements in one tab while navigating in another) simultaneously without any cross-thread blocking.
