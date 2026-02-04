@@ -15,12 +15,13 @@ The package is built using an abstraction layer to ensure that the developer int
 *   **Implementation Classes**:
     *   **`sync.JSExecutor`**: Executes scripts immediately.
     *   **`trio_threads.JSExecutor`**: Executes scripts in worker threads to prevent blocking the async loop.
+    *   **`trio_bidi.JSExecutor`**: Executes via `TrioBiDiMixin`, routing calls through the [[BiDi Mapping]] layer (mapping to `script.callFunction` or `script.evaluate` via the connection pool).
 
 ---
 
 ## The Internal Script Library
 
-Instead of hardcoding JavaScript as long strings inside Python files, **osn-selenium** stores scripts as individual `.js` files in the `osn_seelnium/javascript/scripts/` directory.
+Instead of hardcoding JavaScript as long strings inside Python files, **osn-selenium** stores scripts as individual `.js` files in the `osn_seelnium/javascript/scripts/` directory. This ensures the same script is guaranteed to run in `Sync`, `Trio`, and `BiDi` modes.
 
 ### Automated Loading
 The function `get_js_scripts()` automatically reads all files from the `osn_seelnium/javascript/scripts` folder and maps them to the `JS_Scripts` model. This allows for:
