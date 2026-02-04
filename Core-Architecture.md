@@ -43,7 +43,7 @@ The `TrioThreadMixin` (found in `osn_selenium/trio_threads_mixin.py`) is the cor
 Since the underlying Selenium/WebDriver protocol is inherently blocking (synchronous), this mixin provides a bridge to the **Trio** event loop.
 
 ### Key Capabilities:
-*   **`sync_to_trio`**: A decorator/wrapper that takes a blocking synchronous function and executes it in an external worker thread using `trio.to_thread.run_sync`.
+*   **`sync_to_trio`**: A decorator/wrapper that takes a blocking synchronous function and executes it in an external worker thread using `trio.to_thread.run_sync`. It also handles **ContextVariable** exchange, ensuring that variables like `CURRENT_BROWSING_CONTEXT` are preserved across worker threads.
 
 ```python
 # A standard blocking function
@@ -96,9 +96,14 @@ The framework is split into two primary architectures that determine how you int
 *   **Execution**: Methods are called directly and block the execution of the script until the browser responds.
 *   **Logic**: Directly implements the abstract interfaces using standard blocking calls.
 
-### `trio_threads` (Asynchronous)
+### `trio_threads` (Asynchronous - Threaded)
 *   **Execution**: Every method is a coroutine and must be called using `await`.
 *   **Logic**: Uses the `TrioThreadMixin` to offload blocking driver calls to threads. This allows a single Python script to manage dozens of browser instances simultaneously without freezing the event loop.
+
+### `trio_threads` (Asynchronous)
+[[BiDi Mapping]]
+*   **Execution**: Fully asynchronous, coroutine-based.
+*   **Logic**: Utilizes the BiDiBridge to translate W3C commands into direct WebSocket messages. Moves away from thread pools for command execution, offering higher performance and context isolation.
 
 ### Functional Identity
 Despite the different execution models, the implementations are **functionally identical**. 
@@ -108,7 +113,7 @@ Despite the different execution models, the implementations are **functionally i
 driver.get("https://example.com")
 el = driver.find_element(By.ID, "login")
 
-# Asynchronous Interaction (Trio)
+# Asynchronous Interaction (TrioThreads & BiDi)
 await driver.get("https://example.com")
 el = await driver.find_element(By.ID, "login")
 ```
