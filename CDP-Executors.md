@@ -53,7 +53,7 @@ driver = ChromeWebDriver(webdriver_path="./chromedriver")
 driver.cdp.v144.page.navigate(url="https://example.com")
 ```
 
-### Asynchronous Mode (`osn_selenium/executors/trio_threads/cdp`)
+### Asynchronous Threaded Mode (`osn_selenium/executors/trio_threads/cdp`)
 In Trio-based drivers, every CDP call is automatically wrapped in a thread-safe task. You must use the `await` keyword, and the executor ensures that the command respects the `trio.Lock` and `CapacityLimiter` of the driver instance.
 
 ```python
@@ -67,6 +67,19 @@ await driver.cdp.v144.emulation.set_geolocation_override(
     longitude=2.2945, 
     accuracy=100
 )
+```
+
+### Asynchronous BiDi Mode (`osn_selenium/executors/trio_bidi/cdp`)
+In `trio_bidi` drivers, the executor is powered by the [[BiDi Mapping]]. Calls are routed to the `CDPExecutor` which uses the connection pool to send `goog:cdp.sendCommand` via the WebSocket. This is highly efficient as it bypasses the HTTP overhead of the ChromeDriver entirely.
+
+```python
+from osn_selenium.webdrivers.trio_bidi.chrome import ChromeWebDriver
+
+driver = ChromeWebDriver(webdriver_path="./chromedriver")
+
+# Direct WebSocket Command
+await driver.cdp.v144.target.get_targets()
+
 ```
 
 ---
