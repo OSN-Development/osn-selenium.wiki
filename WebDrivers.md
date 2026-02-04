@@ -17,6 +17,12 @@ osn_selenium.webdrivers
 │   ├── chrome/               # Chrome implementation (Sync)
 │   ├── edge/                 # Edge implementation (Sync)
 │   └── yandex/               # Yandex Browser implementation (Sync)
+├── trio_bidi/             # Asynchronous execution architecture (BiDi)
+│   ├── core/                 # Basic WebDriver functionality (BiDi)
+│   ├── blink/                # Chromium-specific logic (BiDi)
+│   ├── chrome/               # Chrome implementation (BiDi)
+│   ├── edge/                 # Edge implementation (BiDi)
+│   └── yandex/               # Yandex Browser implementation (BiDi)
 ├── trio_threads/             # Asynchronous execution architecture (Trio)
 │   ├── core/                 # Basic WebDriver functionality (Trio)
 │   ├── blink/                # Chromium-specific logic (Trio)
@@ -108,6 +114,10 @@ The `trio_threads` implementation achieves **pseudo-asynchronicity** by using th
 | `execute_script` | Uses `await self.sync_to_trio(...)` to run the script without blocking the event loop, enabling concurrency. |
 | `switch_to`      | Runs the internal `_switch_to_impl` in a thread and returns an asynchronous `SwitchTo` object.               |
 
+### 4. The Trio-BiDi Layer (`osn_selenium/webdrivers/trio_bidi/...`)
+
+The `trio_bidi` layer is distinct. It utilizes [[BiDi Mapping]] for communication. It inherits from `TrioBiDiMixin`, which sets up a custom `BiDiBridgeRemoteConnection`. When you call a method here, it may still use `sync_to_trio` for lifecycle management, but standard commands are routed through the remote connection bridge, which converts W3C commands to BiDi WebSocket messages.
+
 ```python
 # --- osn_selenium/webdrivers/trio_threads/core/script.py ---
 
@@ -120,7 +130,7 @@ async def execute_script(self, script: str, *args: Any) -> Any:
     return wrap_trio_thread_args(args=result, lock=self._lock, limiter=self._capacity_limiter)
 
 
-# --- osn_selenium/webdrivers/trio_threads/core/window.py ---
+# --- osn_selenium/webdrivers/trio_threads|trio_bidi/core/window.py ---
 
 def switch_to(self) -> SwitchTo:
     # Returns an object that manages context switching,
