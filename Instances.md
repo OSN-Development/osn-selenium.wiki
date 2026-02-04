@@ -20,9 +20,10 @@ Similar to the WebDrivers, Instance Wrappers follow a strict inheritance structu
 
 1.  **`abstract/instances/`**: Defines the "Contract" (e.g., `AbstractWebElement`). It specifies which methods must exist.
 2.  **`instances/unified/`**: Implements the internal blocking logic (e.g., `_click_impl`). This is the **Single Source of Truth** for how to interact with the underlying Selenium object.
-3.  **`instances/[sync|trio_threads]/`**: The public-facing classes. 
+3.  **`instances/[sync|trio_threads|trio_bidi]/`**: The public-facing classes. 
     *   `sync` classes call `_impl` methods directly.
     *   `trio_threads` classes wrap `_impl` methods in threads using `TrioThreadMixin`.
+    *   `trio_bidi` Uses `TrioBiDiMixin` for synchronization and context management via [[BiDi Mapping]].
 
 ---
 
