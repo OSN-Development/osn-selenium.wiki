@@ -64,6 +64,12 @@ A robust module (`javascript.fingerprint`) for modifying browser identity at the
 *   **Spoofing Rules**: Apply noise or static values to APIs using rules like `StaticItemSetRule`, `RandomArrayNoiseRule` or `RandomItemNoiseRule`.
 *   **Registry**: A detailed map of hookable APIs (`navigator`, `screen`, `webgl`, `audioContext`) to prevent bot detection scripts from identifying the automation.
 
+### 11. [[BiDi Mapping]]
+The experimental, next-generation core of **osn-selenium** that transitions from traditional HTTP-based communication to the **WebDriver BiDi** protocol.
+*   **True Asynchronicity**: Unlike `trio_threads`, which wraps blocking calls, `trio_bidi` is natively event-driven, using a single persistent WebSocket connection for all operations.
+*   **Context Isolation**: Introduces the `use_context` pattern, allowing different Trio tasks to control multiple browser tabs simultaneously without global state conflicts.
+*   **Zero-Overhead Mapping**: Seamlessly translates standard Selenium commands into low-level BiDi messages, offering a significant performance boost and better event handling.
+
 ---
 
 ## Quick Start
